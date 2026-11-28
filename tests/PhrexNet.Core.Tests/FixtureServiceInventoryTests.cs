@@ -28,4 +28,17 @@ public sealed class FixtureServiceInventoryTests
         Assert.Throws<OperationCanceledException>(() => FixtureServiceInventory.Read("192.0.2.0/29", "", true,
             Array.Empty<ServiceEvidence>(), new CancellationToken(true)));
     }
+    [Fact]
+    public void RejectsOversizedFixtureInput()
+    {
+        Assert.Throws<ArgumentException>(() => FixtureServiceInventory.Read("192.0.2.0/29", "", true,
+            Enumerable.Repeat(Row("192.0.2.2"), 4097)));
+    }
+
+    [Fact]
+    public void RejectsUnknownTransport()
+    {
+        Assert.Throws<ArgumentException>(() => FixtureServiceInventory.Read("192.0.2.0/29", "", true,
+            new[] { new ServiceEvidence(IPAddress.Parse("192.0.2.2"), 443, "unknown") }));
+    }
 }
