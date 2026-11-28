@@ -41,4 +41,10 @@ public sealed class FixtureServiceInventoryTests
         Assert.Throws<ArgumentException>(() => FixtureServiceInventory.Read("192.0.2.0/29", "", true,
             new[] { new ServiceEvidence(IPAddress.Parse("192.0.2.2"), 443, "unknown") }));
     }
+    [Fact]
+    public void RejectsUnconfirmedScope()
+    {
+        Assert.ThrowsAny<Exception>(() => FixtureServiceInventory.Read("192.0.2.0/29", "", false,
+            new[] { Row("192.0.2.2") }));
+    }
 }
