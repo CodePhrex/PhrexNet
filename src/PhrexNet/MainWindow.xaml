@@ -21,6 +21,8 @@
 <TextBox x:Name="ScopeExclusions" MaxLength="4096"/>
 <CheckBox x:Name="ScopeConfirmed" Foreground="White" Content="I confirm this scope is authorized" Margin="0,12,0,8"/>
 <Button Content="Preview targets (no traffic)" Click="PreviewScope" HorizontalAlignment="Left" Padding="12,6"/>
+<Button Content="Read audited lab fixtures (no traffic)" Click="ReadFixtures" HorizontalAlignment="Left" Padding="12,6" Margin="0,8,0,0"/>
+<TextBlock x:Name="FixtureResults" TextWrapping="Wrap" Margin="0,12,0,0"/>
 <TextBlock x:Name="ScopeResults" TextWrapping="Wrap" Margin="0,12,0,0"/>
 </StackPanel>
 <TextBlock Text="WORKSPACE STATUS" Foreground="#A5B4C7" Margin="0,32,0,12"/>
