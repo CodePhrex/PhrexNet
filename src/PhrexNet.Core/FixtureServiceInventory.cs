@@ -5,6 +5,21 @@ public sealed record ServiceEvidence(IPAddress Address, int Port, string Transpo
 
 public static class FixtureServiceInventory
 {
+    public static IReadOnlyList<ServiceEvidence> ReadAudited(LocalAudit audit, string cidr, string exclusions,
+        bool confirmed, IEnumerable<ServiceEvidence> fixtures, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(audit);
+        audit.Record(AuditOperation.FixtureInventory, AuditOutcome.Started);
+        IReadOnlyList<ServiceEvidence> results;
+        try { results = Read(cidr, exclusions, confirmed, fixtures, cancellationToken); }
+        catch (OperationCanceledException) { audit.Record(AuditOperation.FixtureInventory, AuditOutcome.Cancelled); throw; }
+        catch (ArgumentException) { audit.Record(AuditOperation.FixtureInventory, AuditOutcome.Rejected); throw; }
+        catch (InvalidOperationException) { audit.Record(AuditOperation.FixtureInventory, AuditOutcome.Rejected); throw; }
+        catch (Exception) { audit.Record(AuditOperation.FixtureInventory, AuditOutcome.Failed); throw; }
+        audit.Record(AuditOperation.FixtureInventory, AuditOutcome.Completed);
+        return results;
+    }
+
     // Processes supplied lab evidence only; never opens a socket.
     public static IReadOnlyList<ServiceEvidence> Read(string cidr, string exclusions, bool confirmed,
         IEnumerable<ServiceEvidence> fixtures, CancellationToken cancellationToken = default)
