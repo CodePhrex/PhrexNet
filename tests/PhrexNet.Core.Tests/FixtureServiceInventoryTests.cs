@@ -1,3 +1,4 @@
+using System.IO;
 using System.Net;
 using PhrexNet.Core;
 using Xunit;
@@ -46,5 +47,36 @@ public sealed class FixtureServiceInventoryTests
     {
         Assert.ThrowsAny<Exception>(() => FixtureServiceInventory.Read("192.0.2.0/29", "", false,
             new[] { Row("192.0.2.2") }));
+    }
+
+    [Fact]
+    public void AuditedReadRecordsStartAndCompletion()
+    {
+        var path = Path.GetTempFileName();
+        try
+        {
+            var rows = FixtureServiceInventory.ReadAudited(new LocalAudit(path), "192.0.2.0/29", "", true,
+                new[] { Row("192.0.2.2") });
+            Assert.Single(rows);
+            var entries = File.ReadAllLines(path).Select(x => System.Text.Json.JsonSerializer.Deserialize<AuditEntry>(x)!).ToArray();
+            Assert.Equal(new[] { AuditOutcome.Started, AuditOutcome.Completed }, entries.Select(x => x.Outcome).ToArray());
+            Assert.All(entries, x => Assert.Equal(AuditOperation.FixtureInventory, x.Operation));
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
+    public void AuditFailurePreventsFixtureEnumeration()
+    {
+        var path = Path.GetTempFileName();
+        try
+        {
+            bool enumerated = false;
+            IEnumerable<ServiceEvidence> Rows() { enumerated = true; yield return Row("192.0.2.2"); }
+            Assert.ThrowsAny<IOException>(() => FixtureServiceInventory.ReadAudited(
+                new LocalAudit(Path.Combine(path, "audit.jsonl")), "192.0.2.0/29", "", true, Rows()));
+            Assert.False(enumerated);
+        }
+        finally { File.Delete(path); }
     }
 }
