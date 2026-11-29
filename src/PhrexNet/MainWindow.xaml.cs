@@ -22,6 +22,7 @@ public partial class MainWindow : System.Windows.Window
         if (Navigation.SelectedItem is not string module || PageTitle is null || PageDescription is null) return;
         AdapterPanel.Visibility = module == "Network Discovery" ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
         ScopePanel.Visibility = AdapterPanel.Visibility;
+        if (ScopeConfirmed is not null) ScopeConfirmed.IsChecked = false;
         PageTitle.Text = module;
         PageDescription.Text = module == "Command Center"
             ? "Welcome to the local-first infrastructure workspace. Configure an authorized scope before future discovery operations."
