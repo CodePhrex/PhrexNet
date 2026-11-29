@@ -28,6 +28,12 @@ public partial class MainWindow : System.Windows.Window
             ? "Welcome to the local-first infrastructure workspace. Configure an authorized scope before future discovery operations."
             : module == "Network Discovery" ? "Read local adapter configuration without sending probes. Active discovery is not yet available." : $"{module} is planned. Its operational capabilities are not implemented in this preview.";
     }
+    private void ScopeEdited(object sender, TextChangedEventArgs e)
+    {
+        if (ScopeConfirmed is not null) ScopeConfirmed.IsChecked = false;
+        if (FixtureResults is not null) FixtureResults.Text = "";
+        if (ScopeResults is not null) ScopeResults.Text = "";
+    }
     private void ReadFixtures(object sender, System.Windows.RoutedEventArgs e)
     {
         FixtureResults.Text = "";
