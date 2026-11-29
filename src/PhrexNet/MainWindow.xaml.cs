@@ -27,6 +27,25 @@ public partial class MainWindow : System.Windows.Window
             ? "Welcome to the local-first infrastructure workspace. Configure an authorized scope before future discovery operations."
             : module == "Network Discovery" ? "Read local adapter configuration without sending probes. Active discovery is not yet available." : $"{module} is planned. Its operational capabilities are not implemented in this preview.";
     }
+    private void ReadFixtures(object sender, System.Windows.RoutedEventArgs e)
+    {
+        FixtureResults.Text = "";
+        try
+        {
+            var fixtures = new[] {
+                new ServiceEvidence(System.Net.IPAddress.Parse("192.0.2.2"), 443, "tcp"),
+                new ServiceEvidence(System.Net.IPAddress.Parse("192.0.2.3"), 53, "udp")
+            };
+            var rows = FixtureServiceInventory.ReadAudited(audit, ScopeCidr.Text,
+                ScopeExclusions.Text, ScopeConfirmed.IsChecked == true, fixtures);
+            FixtureResults.Text = $"Synthetic lab evidence only: {rows.Count} rows\n" +
+                string.Join("\n", rows.Select(row => $"{row.Address} {row.Port}/{row.Transport}"));
+        }
+        catch (ArgumentException ex) { FixtureResults.Text = ex.Message; }
+        catch (InvalidOperationException ex) { FixtureResults.Text = ex.Message; }
+        catch (Exception) { FixtureResults.Text = "Fixture inventory unavailable. Check local audit storage."; }
+        finally { ScopeConfirmed.IsChecked = false; }
+    }
     private void PreviewScope(object sender, System.Windows.RoutedEventArgs e)
     {
         ScopeResults.Text = "";
