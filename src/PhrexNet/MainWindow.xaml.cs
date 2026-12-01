@@ -46,7 +46,7 @@ public partial class MainWindow : System.Windows.Window
             var rows = FixtureServiceInventory.ReadAudited(audit, ScopeCidr.Text,
                 ScopeExclusions.Text, ScopeConfirmed.IsChecked == true, fixtures);
             FixtureResults.Text = $"Synthetic lab evidence only: {rows.Count} rows\n" +
-                string.Join("\n", rows.Select(row => $"{row.Address} {row.Port}/{row.Transport}"));
+                string.Join("\n", rows.Select(row => $"{row.Address} {row.Port}/{row.Transport} — {DeviceEvidence.Describe(row)}"));
         }
         catch (ArgumentException ex) { FixtureResults.Text = ex.Message; }
         catch (InvalidOperationException ex) { FixtureResults.Text = ex.Message; }
