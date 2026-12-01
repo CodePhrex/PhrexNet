@@ -13,3 +13,7 @@
 - Sprint 10: validated alpha packaging.
 
 Later phases follow BLUEPRINT.md. No production scan until scope approval and lab validation.
+
+## Current delivery evidence
+- Sprint 10: PR #10 merged; Windows CI #83 passed on PR head; manual acceptance pending.
+- Sprint 11: grouped synthetic address inventory; CI pending. Persistent inventory and topology remain outstanding.
