@@ -21,4 +21,20 @@ public class DeviceSummaryTests
     [Fact]
     public void EmptyEvidenceProducesNoDevices() =>
         Assert.Empty(DeviceSummaries.Build(Array.Empty<ServiceEvidence>()));
+
+    [Fact]
+    public void RejectsOversizedFixtureBeforeDeduplication()
+    {
+        var row = new ServiceEvidence(IPAddress.Parse("192.0.2.2"), 443, "tcp");
+        Assert.Throws<System.ArgumentException>(() =>
+            DeviceSummaries.Build(System.Linq.Enumerable.Repeat(row, 4097).ToArray()));
+    }
+
+    [Fact]
+    public void AcceptsMaximumFixtureSizeAndDeduplicates()
+    {
+        var row = new ServiceEvidence(IPAddress.Parse("192.0.2.2"), 443, "tcp");
+        var devices = DeviceSummaries.Build(System.Linq.Enumerable.Repeat(row, 4096).ToArray());
+        Assert.Equal(row, Assert.Single(Assert.Single(devices).Services));
+    }
 }
