@@ -37,4 +37,14 @@ public class DeviceSummaryTests
         var devices = DeviceSummaries.Build(System.Linq.Enumerable.Repeat(row, 4096).ToArray());
         Assert.Equal(row, Assert.Single(Assert.Single(devices).Services));
     }
+
+    [Fact]
+    public void DistinguishesTcpAndUdpOnSameAddressAndPort()
+    {
+        var address = IPAddress.Parse("192.0.2.2");
+        var tcp = new ServiceEvidence(address, 53, "tcp");
+        var udp = new ServiceEvidence(address, 53, "udp");
+        var device = Assert.Single(DeviceSummaries.Build(new[] { udp, tcp, udp }));
+        Assert.Equal(new[] { tcp, udp }, device.Services.ToArray());
+    }
 }
