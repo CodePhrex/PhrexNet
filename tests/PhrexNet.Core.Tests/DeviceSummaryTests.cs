@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Net;
 using PhrexNet.Core;
 using Xunit;
@@ -46,5 +47,15 @@ public class DeviceSummaryTests
         var udp = new ServiceEvidence(address, 53, "udp");
         var device = Assert.Single(DeviceSummaries.Build(new[] { udp, tcp, udp }));
         Assert.Equal(new[] { tcp, udp }, device.Services.ToArray());
+    }
+    [Fact]
+    public void GroupsAreIndependentOfInputOrder()
+    {
+        var a = new ServiceEvidence(IPAddress.Parse("192.0.2.2"), 443, "tcp");
+        var b = new ServiceEvidence(IPAddress.Parse("192.0.2.3"), 53, "udp");
+        var forward = DeviceSummaries.Build(new[] { a, b });
+        var reverse = DeviceSummaries.Build(new[] { b, a });
+        Assert.Equal(forward.Select(d => d.Address).ToArray(), reverse.Select(d => d.Address).ToArray());
+        Assert.Equal(forward.SelectMany(d => d.Services).ToArray(), reverse.SelectMany(d => d.Services).ToArray());
     }
 }
