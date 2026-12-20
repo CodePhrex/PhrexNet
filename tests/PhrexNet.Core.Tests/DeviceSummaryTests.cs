@@ -58,4 +58,12 @@ public class DeviceSummaryTests
         Assert.Equal(forward.Select(d => d.Address).ToArray(), reverse.Select(d => d.Address).ToArray());
         Assert.Equal(forward.SelectMany(d => d.Services).ToArray(), reverse.SelectMany(d => d.Services).ToArray());
     }
+    [Fact]
+    public void SortsAddressesNumericallyRatherThanLexically()
+    {
+        var a = IPAddress.Parse("192.0.2.2");
+        var b = IPAddress.Parse("192.0.2.10");
+        var rows = DeviceSummaries.Build(new[] { new ServiceEvidence(b, 80, "tcp"), new ServiceEvidence(a, 80, "tcp") });
+        Assert.Equal(new[] { a, b }, rows.Select(d => d.Address).ToArray());
+    }
 }
