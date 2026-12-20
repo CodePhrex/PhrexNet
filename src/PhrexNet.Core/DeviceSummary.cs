@@ -11,7 +11,9 @@ public static class DeviceSummaries
         ArgumentNullException.ThrowIfNull(rows);
         if (rows.Count > 4096) throw new ArgumentException("Fixture limit exceeded.");
         return rows.Distinct().GroupBy(x => x.Address)
-            .OrderBy(g => g.Key.ToString(), StringComparer.Ordinal)
+            .OrderBy(g => g.Key.AddressFamily)
+            .ThenBy(g => Convert.ToHexString(g.Key.GetAddressBytes()), StringComparer.Ordinal)
+            .ThenBy(g => g.Key.AddressFamily == System.Net.Sockets.AddressFamily.InterNetworkV6 ? g.Key.ScopeId : 0)
             .Select(g => new DeviceSummary(g.Key, g.OrderBy(x => x.Port)
                 .ThenBy(x => x.Transport, StringComparer.Ordinal).ToArray())).ToArray();
     }
