@@ -66,4 +66,17 @@ public class DeviceSummaryTests
         var rows = DeviceSummaries.Build(new[] { new ServiceEvidence(b, 80, "tcp"), new ServiceEvidence(a, 80, "tcp") });
         Assert.Equal(new[] { a, b }, rows.Select(d => d.Address).ToArray());
     }
+    [Fact]
+    public void PreservesDistinctIpv6Scopes()
+    {
+        var a = IPAddress.Parse("fe80::1%2");
+        var b = IPAddress.Parse("fe80::1%10");
+        var rows = DeviceSummaries.Build(new[] {
+            new ServiceEvidence(b, 443, "tcp"),
+            new ServiceEvidence(a, 443, "tcp")
+        });
+        Assert.Equal(2, rows.Count);
+        Assert.Equal(a, rows[0].Address);
+        Assert.Equal(b, rows[1].Address);
+    }
 }
