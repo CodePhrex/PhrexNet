@@ -79,4 +79,15 @@ public class DeviceSummaryTests
         Assert.Equal(a, rows[0].Address);
         Assert.Equal(b, rows[1].Address);
     }
+
+    [Fact]
+    public void KeepsIpv4AndMappedIpv6EvidenceSeparate()
+    {
+        var a = IPAddress.Parse("192.0.2.2");
+        var b = a.MapToIPv6();
+        var rows = DeviceSummaries.Build(new[] { new ServiceEvidence(b, 443, "tcp"), new ServiceEvidence(a, 443, "tcp") });
+        Assert.Equal(2, rows.Count);
+        Assert.Contains(rows, d => d.Address.Equals(a));
+        Assert.Contains(rows, d => d.Address.Equals(b));
+    }
 }
