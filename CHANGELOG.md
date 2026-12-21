@@ -12,3 +12,5 @@
 
 ## Foundation
 - Sprint 01: Windows WPF shell, product blueprint and safety policy; Windows publish workflow passed on PR #1.
+
+- Offline fixture snapshot JSON codec and scope-revalidated import added; CI pending. Disk persistence, SQLite and UI integration remain pending.
