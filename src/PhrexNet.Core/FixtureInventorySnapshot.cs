@@ -28,7 +28,7 @@ public static class FixtureInventorySnapshot
         cancellationToken.ThrowIfCancellationRequested();
         if (snapshot.Length > MaxBytes) throw new ArgumentException("Snapshot limit exceeded.");
         Row[] rows;
-        try { rows = JsonSerializer.Deserialize<Row[]>(snapshot, new JsonSerializerOptions { UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow }) ?? throw new ArgumentException("Invalid snapshot."); }
+        try { rows = JsonSerializer.Deserialize<Row[]>(snapshot, new JsonSerializerOptions { UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow, AllowDuplicateProperties = false }) ?? throw new ArgumentException("Invalid snapshot."); }
         catch (JsonException ex) { throw new ArgumentException("Invalid snapshot.", nameof(snapshot), ex); }
         cancellationToken.ThrowIfCancellationRequested();
         if (rows.Length > 4096) throw new ArgumentException("Fixture limit exceeded.");
