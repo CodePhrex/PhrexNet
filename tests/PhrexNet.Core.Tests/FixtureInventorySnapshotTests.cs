@@ -54,4 +54,11 @@ public class FixtureInventorySnapshotTests
         Assert.Throws<InvalidOperationException>(() =>
             FixtureInventorySnapshot.Import("192.0.2.0/29", "", false, bytes));
     }
+    [Fact]
+    public void CancelledExportRejected()
+    {
+        var row = new ServiceEvidence(IPAddress.Parse("192.0.2.2"), 443, "tcp");
+        Assert.Throws<OperationCanceledException>(() =>
+            FixtureInventorySnapshot.Export("192.0.2.0/29", "", true, new[] { row }, new CancellationToken(true)));
+    }
 }
