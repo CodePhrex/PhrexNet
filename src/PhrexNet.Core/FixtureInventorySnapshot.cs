@@ -5,7 +5,10 @@ namespace PhrexNet.Core;
 // Offline snapshot codec. Scope is revalidated on every import; no network or implicit file access.
 public static class FixtureInventorySnapshot
 {
-    private sealed record Row(string Address, int Port, string Transport);
+    private sealed record Row(
+        [property: System.Text.Json.Serialization.JsonRequired] string Address,
+        [property: System.Text.Json.Serialization.JsonRequired] int Port,
+        [property: System.Text.Json.Serialization.JsonRequired] string Transport);
     private const int MaxBytes = 1024 * 1024;
 
     public static byte[] Export(string cidr, string exclusions, bool confirmed,
@@ -25,7 +28,7 @@ public static class FixtureInventorySnapshot
         cancellationToken.ThrowIfCancellationRequested();
         if (snapshot.Length > MaxBytes) throw new ArgumentException("Snapshot limit exceeded.");
         Row[] rows;
-        try { rows = JsonSerializer.Deserialize<Row[]>(snapshot) ?? throw new ArgumentException("Invalid snapshot."); }
+        try { rows = JsonSerializer.Deserialize<Row[]>(snapshot, new JsonSerializerOptions { UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow }) ?? throw new ArgumentException("Invalid snapshot."); }
         catch (JsonException ex) { throw new ArgumentException("Invalid snapshot.", nameof(snapshot), ex); }
         cancellationToken.ThrowIfCancellationRequested();
         if (rows.Length > 4096) throw new ArgumentException("Fixture limit exceeded.");
