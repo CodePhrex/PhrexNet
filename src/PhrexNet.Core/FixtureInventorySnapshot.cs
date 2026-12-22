@@ -12,7 +12,10 @@ public static class FixtureInventorySnapshot
         IEnumerable<ServiceEvidence> evidence, CancellationToken cancellationToken = default)
     {
         var rows = FixtureServiceInventory.Read(cidr, exclusions, confirmed, evidence, cancellationToken);
-        return JsonSerializer.SerializeToUtf8Bytes(rows.Select(r => new Row(r.Address.ToString(), r.Port, r.Transport)).ToArray());
+        var bytes = JsonSerializer.SerializeToUtf8Bytes(rows.Select(r => new Row(r.Address.ToString(), r.Port, r.Transport)).ToArray());
+        cancellationToken.ThrowIfCancellationRequested();
+        if (bytes.Length > MaxBytes) throw new ArgumentException("Snapshot limit exceeded.");
+        return bytes;
     }
 
     public static IReadOnlyList<ServiceEvidence> Import(string cidr, string exclusions, bool confirmed,
@@ -21,7 +24,10 @@ public static class FixtureInventorySnapshot
         ArgumentNullException.ThrowIfNull(snapshot);
         cancellationToken.ThrowIfCancellationRequested();
         if (snapshot.Length > MaxBytes) throw new ArgumentException("Snapshot limit exceeded.");
-        var rows = JsonSerializer.Deserialize<Row[]>(snapshot) ?? throw new ArgumentException("Invalid snapshot.");
+        Row[] rows;
+        try { rows = JsonSerializer.Deserialize<Row[]>(snapshot) ?? throw new ArgumentException("Invalid snapshot."); }
+        catch (JsonException ex) { throw new ArgumentException("Invalid snapshot.", nameof(snapshot), ex); }
+        cancellationToken.ThrowIfCancellationRequested();
         if (rows.Length > 4096) throw new ArgumentException("Fixture limit exceeded.");
         return FixtureServiceInventory.Read(cidr, exclusions, confirmed, rows.Select(r =>
         {
