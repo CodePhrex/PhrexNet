@@ -29,6 +29,8 @@ public class FixtureInventorySnapshotTests
     [InlineData("{")]
     [InlineData("null")]
     [InlineData("[null]")]
+    [InlineData("[{\"Address\":\"192.0.2.2\",\"Port\":443}]")]
+    [InlineData("[{\"Address\":\"192.0.2.2\",\"Port\":443,\"Transport\":\"tcp\",\"Unexpected\":true}]")]
     public void InvalidSnapshotRejected(string json)
     {
         Assert.Throws<ArgumentException>(() => FixtureInventorySnapshot.Import("192.0.2.0/29", "", true, System.Text.Encoding.UTF8.GetBytes(json)));
