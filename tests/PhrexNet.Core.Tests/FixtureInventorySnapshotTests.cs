@@ -33,4 +33,14 @@ public class FixtureInventorySnapshotTests
     {
         Assert.Throws<ArgumentException>(() => FixtureInventorySnapshot.Import("192.0.2.0/29", "", true, System.Text.Encoding.UTF8.GetBytes(json)));
     }
+
+    [Fact]
+    public void ImportHonorsExplicitExclusions()
+    {
+        var a = new ServiceEvidence(IPAddress.Parse("192.0.2.2"), 443, "tcp");
+        var b = new ServiceEvidence(IPAddress.Parse("192.0.2.3"), 53, "udp");
+        var bytes = FixtureInventorySnapshot.Export("192.0.2.0/29", "", true, new[] { a, b });
+        var rows = FixtureInventorySnapshot.Import("192.0.2.0/29", "192.0.2.2", true, bytes);
+        Assert.Equal(b, Assert.Single(rows));
+    }
 }
