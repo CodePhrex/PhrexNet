@@ -25,4 +25,12 @@ public class FixtureInventorySnapshotTests
     {
         Assert.Throws<OperationCanceledException>(() => FixtureInventorySnapshot.Import("192.0.2.0/29", "", true, Array.Empty<byte>(), new CancellationToken(true)));
     }
+    [Theory]
+    [InlineData("{")]
+    [InlineData("null")]
+    [InlineData("[null]")]
+    public void InvalidSnapshotRejected(string json)
+    {
+        Assert.Throws<ArgumentException>(() => FixtureInventorySnapshot.Import("192.0.2.0/29", "", true, System.Text.Encoding.UTF8.GetBytes(json)));
+    }
 }
