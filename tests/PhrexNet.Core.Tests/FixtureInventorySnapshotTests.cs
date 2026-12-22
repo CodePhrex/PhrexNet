@@ -43,4 +43,13 @@ public class FixtureInventorySnapshotTests
         var rows = FixtureInventorySnapshot.Import("192.0.2.0/29", "192.0.2.2", true, bytes);
         Assert.Equal(b, Assert.Single(rows));
     }
+
+    [Fact]
+    public void ImportRequiresFreshScopeConfirmation()
+    {
+        var row = new ServiceEvidence(IPAddress.Parse("192.0.2.2"), 443, "tcp");
+        var bytes = FixtureInventorySnapshot.Export("192.0.2.0/29", "", true, new[] { row });
+        Assert.Throws<InvalidOperationException>(() =>
+            FixtureInventorySnapshot.Import("192.0.2.0/29", "", false, bytes));
+    }
 }
