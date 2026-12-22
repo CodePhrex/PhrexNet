@@ -45,8 +45,10 @@ public partial class MainWindow : System.Windows.Window
             };
             var rows = FixtureServiceInventory.ReadAudited(audit, ScopeCidr.Text,
                 ScopeExclusions.Text, ScopeConfirmed.IsChecked == true, fixtures);
-            FixtureResults.Text = $"Synthetic lab evidence only: {rows.Count} rows\n" +
-                string.Join("\n", rows.Select(row => $"{row.Address} {row.Port}/{row.Transport} — {DeviceEvidence.Describe(row)}"));
+            var devices = DeviceSummaries.Build(rows);
+            FixtureResults.Text = $"Synthetic lab evidence only: {devices.Count} addresses, {rows.Count} rows\n" +
+                string.Join("\n\n", devices.Select(device => $"{device.Address}\n" +
+                    string.Join("\n", device.Services.Select(row => $"  {row.Port}/{row.Transport} — {DeviceEvidence.Describe(row)}"))));
         }
         catch (ArgumentException ex) { FixtureResults.Text = ex.Message; }
         catch (InvalidOperationException ex) { FixtureResults.Text = ex.Message; }
