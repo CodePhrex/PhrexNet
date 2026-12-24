@@ -89,5 +89,24 @@ public sealed class FixtureEvidenceComparisonTests : IDisposable
         Assert.Equal(AuditOutcome.Rejected, JsonSerializer.Deserialize<AuditEntry>(File.ReadAllLines(AuditPath)[^1])!.Outcome);
     }
 
+    [Fact]
+    public void EmptyInputsAndIdenticalInputsHaveExpectedPartitions()
+    {
+        var empty = Array.Empty<ServiceEvidence>();
+        var rows = new[] { A, B };
+        var added = FixtureEvidenceComparison.Compare("192.0.2.0/29", "", true, empty, rows);
+        Assert.Empty(added.OnlyInBaseline);
+        Assert.Empty(added.Shared);
+        Assert.Equal(2, added.OnlyInSnapshot.Count);
+        var removed = FixtureEvidenceComparison.Compare("192.0.2.0/29", "", true, rows, empty);
+        Assert.Empty(removed.OnlyInSnapshot);
+        Assert.Empty(removed.Shared);
+        Assert.Equal(2, removed.OnlyInBaseline.Count);
+        var same = FixtureEvidenceComparison.Compare("192.0.2.0/29", "", true, rows, rows);
+        Assert.Empty(same.OnlyInBaseline);
+        Assert.Empty(same.OnlyInSnapshot);
+        Assert.Equal(2, same.Shared.Count);
+    }
+
     public void Dispose() => Directory.Delete(directory, recursive: true);
 }
