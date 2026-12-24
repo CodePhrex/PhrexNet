@@ -108,5 +108,22 @@ public sealed class FixtureEvidenceComparisonTests : IDisposable
         Assert.Equal(2, same.Shared.Count);
     }
 
+    [Fact]
+    public void ComparisonRejectsUnconfirmedScopeBeforeEnumeratingEitherInput()
+    {
+        static IEnumerable<ServiceEvidence> UnexpectedRows()
+        {
+            throw new InvalidOperationException("Fixture enumeration must not occur");
+#pragma warning disable CS0162
+            yield break;
+#pragma warning restore CS0162
+        }
+
+        var error = Assert.Throws<InvalidOperationException>(() =>
+            FixtureEvidenceComparison.Compare("192.0.2.0/29", "", false,
+                UnexpectedRows(), UnexpectedRows()));
+        Assert.NotEqual("Fixture enumeration must not occur", error.Message);
+    }
+
     public void Dispose() => Directory.Delete(directory, recursive: true);
 }
