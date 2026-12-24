@@ -138,6 +138,40 @@ public partial class MainWindow : System.Windows.Window
         finally { ScopeConfirmed.IsChecked = false; }
     }
 
+    private void CompareSnapshot(object sender, System.Windows.RoutedEventArgs e)
+    {
+        FixtureResults.Text = "";
+        SnapshotStatus.Text = "";
+        try
+        {
+            var confirmed = ScopeConfirmed.IsChecked == true;
+            ScopePreview.Build(ScopeCidr.Text, ScopeExclusions.Text, confirmed);
+            RequireLocalSnapshotStorage();
+            var comparison = FixtureSnapshotWorkflow.Compare(audit, SnapshotPath, ScopeCidr.Text,
+                ScopeExclusions.Text, confirmed, BuiltInFixtures());
+            static string Section(string label, IReadOnlyList<ServiceEvidence> rows)
+            {
+                const int limit = 50;
+                return $"{label} ({rows.Count})\n" +
+                    string.Join("\n", rows.Take(limit).Select(r => $"  {r.Address} · {r.Port}/{r.Transport}")) +
+                    (rows.Count > limit ? $"\n  Showing first {limit} rows." : "");
+            }
+            FixtureResults.Text = "Fixture rows only — not observed network changes. Both sets were filtered by the current scope.\n\n" +
+                Section("Only in built-in fixtures", comparison.OnlyInBaseline) + "\n\n" +
+                Section("Only in local snapshot", comparison.OnlyInSnapshot) + "\n\n" +
+                Section("Shared rows", comparison.Shared);
+            SnapshotStatus.Text = "Read-only comparison complete; audit recorded. No snapshot changes.";
+        }
+        catch (SnapshotAuditCompletionException)
+        {
+            SnapshotStatus.Text = "Comparison was computed, but completion audit failed; results not displayed.";
+        }
+        catch (ArgumentException) { SnapshotStatus.Text = "Invalid scope or fixture snapshot."; }
+        catch (InvalidOperationException) { SnapshotStatus.Text = "Confirm a valid scope and use a fixed, non-redirected local data directory."; }
+        catch (Exception) { SnapshotStatus.Text = "Comparison unavailable. Check local snapshot and audit storage."; }
+        finally { ScopeConfirmed.IsChecked = false; }
+    }
+
     private void PreviewScope(object sender, System.Windows.RoutedEventArgs e)
     {
         ScopeResults.Text = "";

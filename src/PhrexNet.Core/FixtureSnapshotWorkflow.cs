@@ -19,6 +19,17 @@ public static class FixtureSnapshotWorkflow
         => Run(audit, AuditOperation.SnapshotLoad, () =>
             FixtureInventoryFileStore.Load(path, cidr, exclusions, confirmed, cancellationToken));
 
+    public static FixtureComparison Compare(LocalAudit audit, string path, string cidr,
+        string exclusions, bool confirmed, IEnumerable<ServiceEvidence> baseline,
+        CancellationToken cancellationToken = default)
+        => Run(audit, AuditOperation.SnapshotCompare, () =>
+        {
+            // Validate the baseline and current scope before reading the selected file.
+            var scoped = FixtureServiceInventory.Read(cidr, exclusions, confirmed, baseline, cancellationToken);
+            var snapshot = FixtureInventoryFileStore.Load(path, cidr, exclusions, confirmed, cancellationToken);
+            return FixtureEvidenceComparison.Compare(cidr, exclusions, confirmed, scoped, snapshot, cancellationToken);
+        });
+
     private static T Run<T>(LocalAudit audit, AuditOperation operation, Func<T> action)
     {
         ArgumentNullException.ThrowIfNull(audit);

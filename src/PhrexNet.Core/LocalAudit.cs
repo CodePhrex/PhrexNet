@@ -1,7 +1,7 @@
 using System.Text.Json;
 namespace PhrexNet.Core;
 
-public enum AuditOperation { ScopePreview, AdapterInventory, FixtureInventory, SnapshotSave, SnapshotLoad }
+public enum AuditOperation { ScopePreview, AdapterInventory, FixtureInventory, SnapshotSave, SnapshotLoad, SnapshotCompare }
 public enum AuditOutcome { Completed, Rejected, Failed, Started, Cancelled }
 public sealed record AuditEntry(DateTimeOffset TimestampUtc, AuditOperation Operation, AuditOutcome Outcome);
 
