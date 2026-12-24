@@ -21,3 +21,5 @@ Later phases follow BLUEPRINT.md. No production scan until scope approval and la
 - Offline fixture snapshot JSON codec and scope-revalidated import added; CI pending. Disk persistence, SQLite and UI integration remain pending.
 
 - Sprint 12 candidate (stacked on Sprint 11): explicit-path offline fixture snapshot file store with bounded read and same-directory replacement, fresh scope confirmation, and regression tests. No automatic load/save, UI wiring, SQLite, real scan, or device identity assertion. Caller must choose a trusted local directory; mapped drives, reparse points, and OS filesystem policy remain the caller's responsibility. CI and manual acceptance pending.
+
+- Sprint 12 follow-up: audited explicit local save/replace and load actions in the Network Discovery fixture panel; consumes fresh scope confirmation, labels imported rows as unverified, and uses a fixed application-data filename with conservative fixed-drive/reparse checks. UI must be manually accepted on Windows; no automatic file access, network probes or SQLite dependency. Local path checks are not a filesystem sandbox.
