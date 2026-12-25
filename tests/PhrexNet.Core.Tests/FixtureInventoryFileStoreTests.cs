@@ -77,5 +77,12 @@ public class FixtureInventoryFileStoreTests : IDisposable
         Assert.True(Directory.Exists(Snapshot));
     }
 
+    [Fact]
+    public void ExcludedEvidenceCannotBeRestoredByWideningScope()
+    {
+        FixtureInventoryFileStore.Save(Snapshot, "192.0.2.0/29", "192.0.2.2", true, new[] { A, B });
+        Assert.Equal(B, Assert.Single(FixtureInventoryFileStore.Load(Snapshot, "192.0.2.0/29", "", true)));
+    }
+
     public void Dispose() => Directory.Delete(directory, recursive: true);
 }
