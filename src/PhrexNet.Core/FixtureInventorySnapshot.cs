@@ -9,7 +9,7 @@ public static class FixtureInventorySnapshot
         [property: System.Text.Json.Serialization.JsonRequired] string Address,
         [property: System.Text.Json.Serialization.JsonRequired] int Port,
         [property: System.Text.Json.Serialization.JsonRequired] string Transport);
-    private const int MaxBytes = 1024 * 1024;
+    internal const int MaxBytes = 1024 * 1024;
 
     public static byte[] Export(string cidr, string exclusions, bool confirmed,
         IEnumerable<ServiceEvidence> evidence, CancellationToken cancellationToken = default)
